@@ -2392,41 +2392,21 @@ renderers.gastos = () => {
       <div style="overflow-x:auto">${matrizGastosHTML(G.matriz)}</div>
     </div>
 
-    <div class="g2">
-      <div class="cd-card">
-        <div class="ts">Conceptos</div>
-        <div class="tt">Dónde se va el dinero</div>
-        <div style="font-size:10px;color:var(--sb);margin:-8px 0 12px">
-          Los ${fmtPct(k.pct_identificado)} del gasto (${fmtMXN(k.gasto_identificado)}) tiene concepto detallado en el comprobante. El resto viene capturado como "varios".
-        </div>
-        <table class="tbl">
-          <thead><tr><th>Concepto</th><th style="text-align:right">Compras</th><th style="text-align:right">Total</th></tr></thead>
-          <tbody>
-          ${G.top_productos.slice(0, 14).map(p => `
-            <tr>
-              <td>${p.producto}</td>
-              <td class="num">${p.veces}</td>
-              <td class="num gold">${fmtMXN(p.total)}</td>
-            </tr>
-          `).join('')}
-          </tbody>
-        </table>
+    <div class="cd-card">
+      <div class="ts">Conceptos</div>
+      <div class="tt">Dónde se va el dinero</div>
+      <div style="font-size:10px;color:var(--sb);margin:-8px 0 12px">
+        El ${fmtPct(k.pct_identificado)} del gasto (${fmtMXN(k.gasto_identificado)}) tiene concepto detallado en el comprobante. El resto viene capturado como "varios".
       </div>
-      <div class="cd-card">
-        <div class="ts">Conciliación</div>
-        <div class="tt">Qué encontramos al revisar</div>
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
-        ${G.hallazgos.map(h => `
-          <div style="background:var(--cd2);border-radius:8px;padding:12px 14px;border-left:2px solid ${h.sev === 'alta' ? 'var(--red)' : h.sev === 'media' ? 'var(--orange)' : 'var(--blue)'}">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap">
-              <span class="pill ${SEV[h.sev]}">${SEV_TXT[h.sev]}</span>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--tx)">${h.titulo}</span>
-              ${h.monto ? `<span style="font-size:11px;color:var(--g);margin-left:auto">${fmtMXN(h.monto)}</span>` : ''}
-            </div>
-            <div style="font-size:11px;color:var(--sb);line-height:1.55">${h.detalle}</div>
-          </div>
-        `).join('')}
-        </div>
+      <div class="g2" style="margin:0">
+        <div><table class="tbl">
+          <thead><tr><th>Concepto</th><th style="text-align:right">Compras</th><th style="text-align:right">Total</th></tr></thead>
+          <tbody>${G.top_productos.slice(0, 10).map(p => `<tr><td>${p.producto}</td><td class="num">${p.veces}</td><td class="num gold">${fmtMXN(p.total)}</td></tr>`).join('')}</tbody>
+        </table></div>
+        <div><table class="tbl">
+          <thead><tr><th>Concepto</th><th style="text-align:right">Compras</th><th style="text-align:right">Total</th></tr></thead>
+          <tbody>${G.top_productos.slice(10, 20).map(p => `<tr><td>${p.producto}</td><td class="num">${p.veces}</td><td class="num gold">${fmtMXN(p.total)}</td></tr>`).join('')}</tbody>
+        </table></div>
       </div>
     </div>
 
@@ -2434,13 +2414,13 @@ renderers.gastos = () => {
       <div class="ts">Detalle completo</div>
       <div class="tt">Las ${fmtNum(k.partidas)} partidas, una por una</div>
       <div class="res-filters" style="margin:14px 0">
-        <button class="gas-filter-btn active" data-tipo="mes" data-val="all">Todos</button>
-        ${G.por_mes.map(m => `<button class="gas-filter-btn" data-tipo="mes" data-val="${m.mes}">${cap(m.mes)}</button>`).join('')}
+        <button class="res-filter-btn gas-filter-btn active" data-tipo="mes" data-val="all">Todos</button>
+        ${G.por_mes.map(m => `<button class="res-filter-btn gas-filter-btn" data-tipo="mes" data-val="${m.mes}">${cap(m.mes)}</button>`).join('')}
         <input type="text" class="res-search" id="gasSearch" placeholder="Buscar concepto, proveedor o folio...">
       </div>
       <div class="res-filters" style="margin:0 0 14px">
-        <button class="gas-prov-btn active" data-prov="all">Todos los proveedores</button>
-        ${G.por_proveedor.map(p => `<button class="gas-prov-btn" data-prov="${p.proveedor_key}">${p.proveedor}</button>`).join('')}
+        <button class="res-filter-btn gas-prov-btn active" data-prov="all">Todos los proveedores</button>
+        ${G.por_proveedor.map(p => `<button class="res-filter-btn gas-prov-btn" data-prov="${p.proveedor_key}">${p.proveedor}</button>`).join('')}
       </div>
       <div id="gasResumen" style="font-size:11px;color:var(--g);margin-bottom:10px;letter-spacing:0.5px"></div>
       <div style="max-height:620px;overflow-y:auto">
@@ -2454,39 +2434,7 @@ renderers.gastos = () => {
       </div>
     </div>
 
-    <div class="cd-card">
-      <div class="ts">Fuera del cálculo</div>
-      <div class="tt">Partidas que se separaron y por qué</div>
-      <table class="tbl">
-        <thead><tr><th>Concepto</th><th style="text-align:right">Partidas</th><th style="text-align:right">Monto</th><th>Razón</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><strong>Captura dada de baja</strong></td>
-            <td class="num">${G.excluidos.bajas.length}</td>
-            <td class="num" style="color:var(--red)">${fmtMXN(k.bajas_excluidas)}</td>
-            <td style="font-size:11px;color:var(--sb)">Hidrosol folio 7871 del 09-jul. La compra real de julio es el ticket 7946 por $1,765.00</td>
-          </tr>
-          <tr>
-            <td><strong>Capturas duplicadas</strong></td>
-            <td class="num">${G.excluidos.duplicados.length}</td>
-            <td class="num" style="color:var(--red)">${fmtMXN(k.duplicados_excluidos)}</td>
-            <td style="font-size:11px;color:var(--sb)">Coyul del 07-abr y Coyul folio 23780 venían capturados dos veces, se cuentan una sola vez</td>
-          </tr>
-          <tr>
-            <td><strong>Compras de agosto</strong></td>
-            <td class="num">${G.excluidos.agosto.length}</td>
-            <td class="num" style="color:var(--orange)">${fmtMXN(k.agosto_excluido)}</td>
-            <td style="font-size:11px;color:var(--sb)">Del 1 y 2 de agosto, quedan para el corte del siguiente mes</td>
-          </tr>
-          <tr>
-            <td><strong>Relación de facturas Booking</strong></td>
-            <td class="num">—</td>
-            <td class="num" style="color:var(--sb)">—</td>
-            <td style="font-size:11px;color:var(--sb)">Es información de ingresos, no de gastos</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+
   `;
 
   // ---- Chart mensual ----

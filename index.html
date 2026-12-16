@@ -2062,19 +2062,19 @@ renderers.rentabilidad = () => {
 
       <div class="cd-card">
         <div class="ts">Comercialización</div>
-        <div class="tt">PJSMM, comisión del ${K.pjsmm.tasa}%</div>
+        <div class="tt">PJSMM, comisión del ${K.pjsmm.contrato.tasa_1_12}%</div>
+        ${(() => { const e = K.pjsmm.calculo.escenarios[K.pjsmm.calculo.escenarios.length - 1]; return `
         <table class="tbl">
           <tbody>
-            <tr><td>Ventas por canales OTA</td><td class="num">${fmtMXN(K.pjsmm.base_ota)}</td></tr>
-            <tr><td>Menos comisión de las OTA</td><td class="num" style="color:var(--red)">−${fmtMXN(K.pjsmm.comision_ota)}</td></tr>
-            <tr style="border-top:1px solid var(--bd)"><td>Base de cálculo</td><td class="num">${fmtMXN(K.pjsmm.base_neta)}</td></tr>
-            <tr><td>Comisión cobrada por PJSMM</td><td class="num gold">${fmtMXNDec(K.pjsmm.cobrado)}</td></tr>
-            <tr><td style="color:var(--sb)">Cálculo teórico del contrato</td><td class="num" style="color:var(--sb)">${fmtMXNDec(K.pjsmm.devengado_contrato)}</td></tr>
-            <tr><td style="color:var(--sb)">Diferencia no aplicada</td><td class="num" style="color:var(--sb)">${fmtMXNDec(K.pjsmm.no_aplicado)}</td></tr>
-            <tr style="border-top:1px solid var(--bd)"><td>Iguala mensual</td><td class="num">${fmtMXNDec(K.pjsmm.iguala_mensual)}</td></tr>
-            <tr><td>Sitio web mensual</td><td class="num">${fmtMXNDec(K.pjsmm.sitio_web_mensual)}</td></tr>
+            <tr><td>Ventas por canales comisionables</td><td class="num">${fmtMXN(e.base_bruta)}</td></tr>
+            <tr><td>Sin impuestos</td><td class="num">${fmtMXN(e.sin_impuestos)}</td></tr>
+            <tr style="border-top:1px solid var(--bd)"><td>Base de cálculo, sin comisión de las OTA</td><td class="num">${fmtMXN(e.base_neta)}</td></tr>
+            <tr><td>Comisión según contrato</td><td class="num">${fmtMXNDec(e.comision)}</td></tr>
+            <tr><td>Comisión facturada por PJSMM</td><td class="num gold">${fmtMXNDec(e.facturado)}</td></tr>
+            <tr><td style="color:var(--sb)">Diferencia</td><td class="num" style="color:var(--sb)">${fmtMXNDec(e.diferencia)}</td></tr>
+            <tr style="border-top:1px solid var(--bd)"><td>Iguala mensual, sin IVA</td><td class="num">${fmtMXNDec(K.pjsmm.contrato.iguala)}</td></tr>
           </tbody>
-        </table>
+        </table>`; })()}
         <div class="banner-meta" style="margin-top:8px;text-transform:none;letter-spacing:0.3px;font-size:11px;color:var(--sb)">
           Se registra lo efectivamente cobrado. El contrato sube la comisión a 5% a partir del mes trece, alrededor de octubre de 2026.
         </div>
@@ -2085,7 +2085,7 @@ renderers.rentabilidad = () => {
       <div class="ts">Trazabilidad</div>
       <div class="tt">De dónde sale cada bloque</div>
       <table class="tbl">
-        <thead><tr><th>Bloque</th><th class="num">Total</th><th class="num">%</th><th>Fuente</th><th>Cobertura</th></tr></thead>
+        <thead><tr><th>Bloque</th><th class="num">Total</th><th class="num">%</th><th>Fuente</th></tr></thead>
         <tbody>
           ${K.bloques.map(b => `
             <tr>
@@ -2093,7 +2093,6 @@ renderers.rentabilidad = () => {
               <td class="num">${fmtMXNDec(b.total)}</td>
               <td class="num gold">${fmtPct(b.pct)}</td>
               <td style="color:var(--sb);font-size:11px">${b.fuente}</td>
-              <td style="color:var(--sb);font-size:11px">${b.cobertura}</td>
             </tr>`).join('')}
         </tbody>
       </table>
